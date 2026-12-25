@@ -1,0 +1,6 @@
+// Heard loudness of voice against band and drums against the other instruments, after mixing (dB). args: from to
+const S=require('../docs/js/synth.js'),{SONGS}=require('../docs/js/songs.js'),fs=require('fs');const [a,b]=process.argv.slice(2).map(Number);
+for(const f of fs.readdirSync('wav/pcm')){const m=/(.*)-(\d+)\.f32/.exec(f),d=fs.readFileSync('wav/pcm/'+f);S.addInst(m[1],+m[2],new Float32Array(d.buffer.slice(d.byteOffset,d.byteOffset+d.length)))}
+for(const f of fs.readdirSync('docs/snd').filter(f=>/^voice-.*wav$/.test(f)))S.addVoice(f.slice(6,-4),fs.readFileSync('docs/snd/'+f),JSON.parse(fs.readFileSync('docs/snd/'+f.replace('.wav','.json'))));
+const db=(x,y)=>(20*Math.log10(x/y)).toFixed(1).padStart(5);
+for(const s of SONGS.slice(a,b)){const o=[];let D=0;for(const w of ['star','sal']){const q={song:s,lyrics:w==='sal'?s.good.lines:s.orig,voice:s.star,singer:w==='sal'?'sal':''},m=S.render({...q,stems:1}),r=S.render(q);let e=0,h=0,bad=0;for(const x of r.L){e+=x*x;if(Math.abs(x)>.93)h++;if(x!==x)bad++}D=Math.max(D,r.dur);o.push(`${w}: voice/band ${db(m.v,m.b)} drums/inst ${db(m.d,m.i)} rms ${db(Math.sqrt(e/r.L.length),1)}${bad?' NAN':''}${h>9?' hot'+h:''}`)}console.log(s.id.padEnd(12),D.toFixed(1)+"s",o.join(' | '))}

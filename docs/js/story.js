@@ -79,3 +79,11 @@ const PUNS = [
 PUNS[4] = ["I asked the librarian for a book on polka...", ["she said, 'Two steps to your left.'", "it was a red book.", "libraries are free."]];
 const TOPICS = ['microwave dinners', 'jury duty', 'my cat', 'the dentist', 'aerobics', 'garage sales', 'the mall', 'phone cords', 'casserole', 'leg warmers', 'airline food', 'the VCR clock'];
 const FUNNY = /chees|pizza|pickle|ham|spam|sausage|burrito|taco|donut|potato|gravy|butter|bacon|noodle|meatball|tuna|mayo|bean|cake|pie|yogurt|sandwich|sock|pants|underwear|toupee|wig|moustache|mustache|nose|butt|belly|toe|toilet|plunger|mom|mama|uncle|aunt|cousin|dentist|doctor|lawn|mower|minivan|bus|cat|dog|goat|chicken|llama|hamster|pigeon|goose|duck|squirrel|monkey|weasel|accordion|polka|kazoo|coupon|mall|tax|irs|dmv|microwave|vcr|fax|beeper|robot|spandex|leg ?warmer|perm|hairspray|diet|jazzercise|aerobic|nap|snore|burp|fart|sneez|laundry|couch|fridge|refrigerator|wallet|parking|neighbo|boss|office|stapl|haircut|bald|elbow|knee|soup|salad|cereal|waffle|pancake|nugget|jell|fondue|gum/gi;
+
+/* Recorded dialogue (snd/say). Most lines are spoken as written. Where a line holds a title, a price or a score,
+   the recording leaves that part out. sayKey names the file; tools/record_lines.py makes the recordings from the same rules. */
+const spoken = text => text
+  .replace(/^"[^"]*"\? /, '').replace(/(owe Producerberg) \$[\d.,]+K?\./, '$1.').replace(/By \$[\d.,]+K?! /, '').replace(/\$[\d.,]+K?\. /, '').replace(/^\d+ percent[!?] /, '')
+  .replace(/a parody of "[^"]*" today/, 'a parody of that exact song today').replace(/I have reviewed "[^"]*"\./, 'I have reviewed your little composition.').replace(/"[^"]*" hits the stores/, 'Your record hits the stores')
+  .replace(/^HA! HAHAHA! "[^"]*"! (I hate how much I love it!).*$/, 'HA! HAHAHA! $1').replace(/^(It's OKAY, Sal! It's no lasagna, but it's OKAY!).*$/, '$1').replace(/^(What IS this, Sal\?).*$/, '$1 I need to lie down!').trim();
+const sayKey = (who, text) => { let h = 2166136261; for (const c of who + '|' + spoken(text)) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return who + '-' + h.toString(36); };

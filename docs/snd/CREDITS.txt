@@ -1,6 +1,6 @@
 SOUND CREDITS
 
-Voices: voice-bdl.wav, voice-rms.wav, voice-slt.wav (and matching .json)
+Singing voices: voice-bdl.wav, voice-rms.wav, voice-slt.wav (and matching .json)
 MODIFIED from the CMU ARCTIC databases cmu_us_bdl, cmu_us_rms and cmu_us_slt,
 by John Kominek and Alan W Black, Carnegie Mellon University (http://www.festvox.org/cmu_arctic/).
 Changes: short sections were selected, levelled, joined into one file and saved as 8-bit mu-law.
@@ -45,3 +45,8 @@ From the FluidR3 GM soundfont by Frank Wen, as rendered by the midi-js-soundfont
 (https://github.com/gleitz/midi-js-soundfonts). Creative Commons Attribution 3.0:
 https://creativecommons.org/licenses/by/3.0/
 Changes: only some notes were kept. The game trims, re-pitches, filters and mixes them.
+
+Character speech: say/*.mp3
+Computer-generated with Kokoro-82M v1.0 by hexgrad (https://huggingface.co/hexgrad/Kokoro-82M), Apache License 2.0
+(https://www.apache.org/licenses/LICENSE-2.0), run with kokoro-onnx by thewh1teagle. No real performer recorded these lines.
+Changes: trimmed, re-pitched and levelled for each character.

@@ -3,7 +3,7 @@
    good/dog: what Bernie Tinpan hands you on a good day, and on the other kind. */
 const SONGS = [
   /* ---- Prima Donna ---- */
-  { id: 'mercenary', star: 'prima', title: 'Mercenary Girl', style: 'pop', bpm: 124, key: 53, seed: 11, prog: [0, 5, 3, 4, 0, 5, 3, 4], fun: 5, tags: ['food', 'money'],
+  { id: 'mercenary', star: 'prima', title: 'Mercenary Girl', style: 'pop', bpm: 124, key: 53, seed: 11, prog: [0, 5, 3, 4, 0, 5, 4, 0], fun: 5, tags: ['food', 'money'],
     orig: ['Buy me diamonds, buy me pearls', "I'm a mercenary girl", 'Love is nice but cash is neat', 'Count it out and feel the beat'],
     good: { title: 'Dairy Aisle Girl', lines: ['Buy me cheddar, buy me Swiss', 'Dairy aisle is total bliss', 'Brie is nice but Gouda is neat', 'Lactose knocks me off my feet'] },
     dog: { title: 'Christmas Themed Girl', lines: ['Buy me tinsel, buy me snow', 'Ho ho ho ho ho ho ho', 'Santa is a man in red', 'That is all that Bernie said'] } },
@@ -75,7 +75,7 @@ const SONGS = [
     dog: { title: 'Santa Helper Number Four', lines: ['Santa helper number four', 'Hammer, hammer, wrap some more', 'Lunch is candy, served in pies', 'I have got very pointy eyes'] } },
 
   /* ---- Harry Liverpool ---- */
-  { id: 'longroad', star: 'harry', title: 'The Long and Whining Toad', style: 'ballad', bpm: 66, key: 53, seed: 149, prog: [0, 5, 3, 4, 0, 5, 3, 4], fun: 5, tags: ['love', 'life'],
+  { id: 'longroad', star: 'harry', title: 'The Long and Whining Toad', style: 'ballad', bpm: 66, key: 53, seed: 149, prog: [0, 5, 3, 4, 0, 5, 4, 0], fun: 5, tags: ['love', 'life'],
     orig: ['The toad that sits outside your door', 'He croaks for me for ever more', 'He never will be out of sight', 'So let me in, it rained all night'],
     good: { title: 'The Long and Winding Queue', lines: ['The line down at the D M V', 'Has twenty clerks but three for me', 'My number is four hundred two', 'They just called six, what can I do'] },
     dog: { title: 'The Long and Snowy Road', lines: ['The snow that sits outside your door', 'Is very cold and there is more', 'I brought a scarf, I brought a hat', 'It is Christmas time and that is that'] } },

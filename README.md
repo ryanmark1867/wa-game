@@ -25,12 +25,26 @@ Then open http://localhost:8123.
 | `docs/js/songs.js` | The hits, and Bernie's lyrics |
 | `docs/js/game.js`, `story.js`, `minigames.js` | Rules and phases, dialogue, mini-games |
 | `docs/js/art.js` | All characters and places, in three art styles |
-| `docs/snd/` | Recorded voices and instrument notes |
+| `docs/snd/` | Singing voices and instrument notes. `say/` holds one recording per line of dialogue. |
 | `tools/` | Scripts that made `docs/snd/` from the source recordings (expected in `dl/`, not included) |
-| `tests/` | Career-playing bot, and checks for pitch, mix and lyric clarity |
+| `tests/` | Career-playing bot, and checks for pitch, tunes, smoothness, balance and lyric clarity |
+
+## Changing dialogue
+
+Each line of dialogue has its own recording, found by the speaker and the words. If you change a line, record it again:
+
+```
+node tools/lines.js
+python tools/record_lines.py read 0 1
+python tools/record_lines.py finish
+```
+
+That needs `kokoro-onnx`, `lameenc` and the two Kokoro v1.0 model files in `dl/kokoro/`. A line with no recording is read by the device's own voice.
+
+The tunes are in `TUNES` in `docs/js/synth.js`. Run `node tests/tunes.js` after changing one.
 
 The optional Claude features (judging and writing lyrics) only work in the claude.ai version. Here the built-in scoring and lyrics are used.
 
 ## Sound credits
 
-Singing is built from the CMU ARCTIC speech databases (© Carnegie Mellon University), modified. Instruments are from the FluidR3 GM soundfont by Frank Wen, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), modified. Full notices are in [docs/snd/CREDITS.txt](docs/snd/CREDITS.txt).
+Singing is built from the CMU ARCTIC speech databases (© Carnegie Mellon University), modified. Instruments are from the FluidR3 GM soundfont by Frank Wen, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), modified. Character speech was generated with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0). Full notices are in [docs/snd/CREDITS.txt](docs/snd/CREDITS.txt).

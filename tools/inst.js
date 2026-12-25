@@ -1,0 +1,5 @@
+// Pull out only the notes the arrangements use.
+const fs=require('fs');const W={distortion_guitar:[36,64,4],overdriven_guitar:[52,84,4],electric_guitar_muted:[40,72,4],electric_bass_finger:[28,52,4],slap_bass_1:[28,56,4],synth_bass_1:[28,56,4],electric_piano_1:[48,80,4],acoustic_grand_piano:[36,84,4],string_ensemble_1:[48,84,4],synth_strings_1:[48,84,4],accordion:[52,88,4],tuba:[28,52,4],alto_sax:[55,80,3],brass_section:[48,76,4],clarinet:[57,86,4],acoustic_guitar_steel:[40,76,3]};
+const N=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];let tot=0,n=0;const idx={};
+for(const [k,[a,b,s]] of Object.entries(W)){const t=fs.readFileSync(`dl/inst/${k}.js`,'utf8');idx[k]=[];for(let m=a;m<=b;m+=s){const nm=N[m%12]+(Math.floor(m/12)-1),i=t.indexOf(`"${nm}": "data:audio/mp3;base64,`);if(i<0){console.log('missing',k,nm);continue}const st=t.indexOf(',',i)+1,b64=t.slice(st,t.indexOf('"',st));const buf=Buffer.from(b64,'base64');fs.writeFileSync(`docs/snd/${k}-${m}.mp3`,buf);tot+=buf.length;n++;idx[k].push(m)}}
+fs.writeFileSync('docs/snd/index.json',JSON.stringify(idx));console.log(n,'files',(tot/1e6).toFixed(2),'MB');

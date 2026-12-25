@@ -1,0 +1,97 @@
+/* The hits of 1983, more or less. All lyrics are original to this game.
+   fun: 1 (absolute stinker) to 5 (parody gold). prog: eight chords as scale degrees, two per line.
+   good/dog: what Bernie Tinpan hands you on a good day, and on the other kind. */
+const SONGS = [
+  /* ---- Prima Donna ---- */
+  { id: 'mercenary', star: 'prima', title: 'Mercenary Girl', style: 'pop', bpm: 124, key: 53, seed: 11, prog: [0, 5, 3, 4, 0, 5, 3, 4], fun: 5, tags: ['food', 'money'],
+    orig: ['Buy me diamonds, buy me pearls', "I'm a mercenary girl", 'Love is nice but cash is neat', 'Count it out and feel the beat'],
+    good: { title: 'Dairy Aisle Girl', lines: ['Buy me cheddar, buy me Swiss', 'Dairy aisle is total bliss', 'Brie is nice but Gouda is neat', 'Lactose knocks me off my feet'] },
+    dog: { title: 'Christmas Themed Girl', lines: ['Buy me tinsel, buy me snow', 'Ho ho ho ho ho ho ho', 'Santa is a man in red', 'That is all that Bernie said'] } },
+  { id: 'luggage', star: 'prima', title: 'Get Into the Luggage', style: 'pop', bpm: 118, key: 55, seed: 23, minor: 1, prog: [0, 0, 5, 6, 0, 0, 5, 6], fun: 4, tags: ['travel', 'dance'],
+    orig: ['Come on, darling, pack your case', 'Midnight train to outer space', 'Get into the luggage, dear', 'Zip me up and take me near'],
+    good: { title: 'They Lost All My Luggage', lines: ['Flew to Denver, bags to Rome', 'Now my socks are far from home', 'I have worn these pants for days', 'Airline lady shrugs and says'] },
+    dog: { title: 'Get Into the Sleigh', lines: ['Come on, reindeer, pull the sleigh', 'It is nearly Boxing Day', 'I have got a lot of bags', 'And they have got a lot of tags'] } },
+  { id: 'crossline', star: 'prima', title: 'Over the Line', style: 'pop', bpm: 112, key: 50, seed: 37, prog: [0, 4, 5, 3, 0, 4, 5, 3], fun: 4, tags: ['shopping', 'life'],
+    orig: ['You keep pushing my heart around', 'Over the line and out of town', "Baby, I can't take much more", 'Kiss me or walk out that door'],
+    good: { title: 'Ten Items in Line', lines: ['Twelve cans of soup and a frozen pie', 'Ten items, pal, can you not count high', "Now she's digging for a cheque", 'I have aged ten years, by heck'] },
+    dog: { title: 'Carol of the Line', lines: ['We are standing in a line', 'Everybody feeling fine', 'Is it Christmas, is it not', 'This is all the rhymes I got'] } },
+  { id: 'metaphor', star: 'prima', title: 'I Am a Metaphor (Ooh)', style: 'pop', bpm: 108, key: 52, seed: 41, minor: 1, prog: [0, 1, 0, 1, 0, 1, 0, 1], fun: 1, tags: ['art'],
+    orig: ['Ooh, I am a metaphor', 'For a different metaphor', 'I am rain and I am chair', 'Ooh, interpret me with care'],
+    good: { title: 'I Am a Matador (Moo)', lines: ['Moo, I am a matador', 'I have never done this before', 'Here comes steak with pointy hair', 'Moo, he got my derriere'] },
+    dog: { title: 'I Am a Metaphor for Christmas', lines: ['Ooh, I am a Christmas tree', 'Look at all these lights on me', 'I am green and I am tall', 'Ooh, I live inside the hall'] } },
+
+  /* ---- Hare Metal ---- */
+  { id: 'carrot', star: 'hare', title: 'Pour Some Carrots on Me', style: 'metal', bpm: 116, key: 52, seed: 52, minor: 1, prog: [0, 0, 5, 6, 0, 0, 5, 6], fun: 5, tags: ['food', 'rock'],
+    orig: ['Pour some carrots on me now', 'Rock the hutch and show me how', 'Thump your feet, we own the night', 'Hop all over dynamite'],
+    good: { title: 'Pour Some Gravy on Me', lines: ['Pour some gravy on me, Mom', 'This turkey is dry as a bomb', 'Pass the stuffing, clear the way', 'Pants come off, it is Turkey Day'] },
+    dog: { title: 'Pour Some Eggnog on Me', lines: ['Pour some eggnog on me now', 'I have a reindeer and a cow', 'Ring the bells and eat the cake', 'This took me an hour to make'] } },
+  { id: 'livinhare', star: 'hare', title: 'Livin on a Hare', style: 'metal', bpm: 122, key: 50, seed: 64, minor: 1, prog: [0, 5, 6, 0, 0, 5, 6, 0], fun: 5, tags: ['money', 'life'],
+    orig: ['Rent is due and so are we', 'Eleven kits and a warren for three', 'Grab my paw and jump the fence', 'Love like ours makes no darn sense'],
+    good: { title: 'Livin With My Mom', lines: ['I am thirty, look at me', 'Bunk bed since nineteen fifty three', 'She still cuts the crust for me', 'Lights out, Sal, it is half past three'] },
+    dog: { title: 'Livin at the North Pole', lines: ['Rent is due for every elf', 'Santa put it on the shelf', 'Hold the bells, we will be fine', 'It is nearly Christmas time'] } },
+  { id: 'cottontail', star: 'hare', title: 'Every Tail Has Its Cotton', style: 'metal', bpm: 108, key: 55, seed: 77, prog: [0, 3, 0, 3, 5, 4, 3, 0], fun: 3, tags: ['love', 'life'],
+    orig: ['I gave you clover, you gave me the boot', 'Left me in the rain in my leather suit', 'Every tail has cotton, dear', 'Mine is wet with rabbit tears'],
+    good: { title: 'Every Sock Has Its Hole In', lines: ['Every dryer eats a sock each week', 'Every shoe that I own has got a squeak', 'Lonely is my big left toe', 'Out the front for all to know'] },
+    dog: { title: 'Every Stocking Has Its Orange', lines: ['Every stocking has an orange in', 'Every orange has an orange skin', 'Orange is a kind of fruit', 'Santa has a big red suit'] } },
+  { id: 'drumsolo', star: 'hare', title: 'Drum Solo (Part Nine)', style: 'metal', bpm: 132, key: 48, seed: 83, minor: 1, prog: [0, 0, 0, 0, 0, 0, 0, 0], fun: 1, tags: ['rock'],
+    orig: ['Thump thump thump thump thump thump thump', 'Thump thump bunny bunny thump', 'Here is where the crowd goes home', 'Thump thump thump all on my own'],
+    good: { title: 'Upstairs Neighbour (Part Nine)', lines: ['Thump thump thump at two a m', 'What in the world is wrong with them', 'Bowling balls or tap shoe class', 'Someone stop that man, alas'] },
+    dog: { title: 'Drum Solo for Christmas', lines: ['Thump thump thump says Santa Claus', 'Thump thump thump thump just because', 'On the roof and down the flue', 'Thump thump Merry Christmas to you'] } },
+
+  /* ---- Two Rapperz ---- */
+  { id: 'kicks', star: 'rapperz', title: 'My Bowler', style: 'rap', bpm: 108, key: 52, seed: 91, minor: 1, prog: [0, 0, 0, 6, 0, 0, 0, 6], fun: 5, tags: ['fashion', 'life'],
+    orig: ['My bowler, it sits right on top of my head', 'I wear it to breakfast, I wear it to bed', 'The brim is so crisp and the felt is so fly', 'I tip it to ladies when I am walking by'],
+    good: { title: 'My Stroller', lines: ['My stroller, it squeaks and one wheel goes the wrong way', 'There is mashed up banana from last Saturday', 'I am rolling with diapers, a bottle, a bib', 'My posse is napping back home in the crib'] },
+    dog: { title: 'My Holly', lines: ['My holly, it sits on the top of the door', 'It is very prickly, I put up some more', 'The berries are red and the leaves are all green', 'It is the best holly that Bernie has seen'] } },
+  { id: 'walkthis', star: 'rapperz', title: 'Tricky Situation', style: 'rap', bpm: 108, key: 50, seed: 97, minor: 1, prog: [0, 0, 3, 0, 0, 0, 3, 0], fun: 4, tags: ['work', 'life'],
+    orig: ['We got a situation and it is hard to explain', 'Two mics and one speaker in the pouring down rain', 'We rock it on the corner, we rock it in the park', 'My track suit got reflectors so I rock it after dark'],
+    good: { title: 'Dental Situation', lines: ['I lied about the flossing and he looked at my gums', 'He is asking me a question but his hand is on my tongue', 'He says it will not hurt and then he reaches for the drill', 'My mouth is full of cotton but my wallet feels the chill'] },
+    dog: { title: 'Chimney Situation', lines: ['We got a situation and it is Santa in the flue', 'He is stuck inside the chimney, and I do not know what to do', 'He is wriggling to the left and he is wriggling to the right', 'And that is all that happened on that situation night'] } },
+  { id: 'kingofchalk', star: 'rapperz', title: 'King of Chalk', style: 'rap', bpm: 108, key: 53, seed: 103, minor: 1, prog: [0, 5, 0, 5, 0, 5, 0, 5], fun: 4, tags: ['school', 'sport'],
+    orig: ['They call me king of chalk, I got dust upon my shoes', 'I write a hundred lines and I never ever lose', 'I spell it out in cursive, then I dust it off my sleeve', 'When class is dismissed, nobody want to leave'],
+    good: { title: 'King of Pork', lines: ['They call me king of pork, I got ribs upon my shoes', 'My doctor saw my numbers and he had to have a snooze', 'I got sauce on my collar, I got sauce on my sleeve', 'The buffet is closing and I still will not leave'] },
+    dog: { title: 'King of Mistletoe', lines: ['I am the king of mistletoe, I hang it up high', 'I hang it from the ceiling, I hang it from the sky', 'If you stand there underneath it then you know what to do', 'You go and get some mistletoe and hang it up too'] } },
+  { id: 'inventory', star: 'rapperz', title: 'Listing Things We Own', style: 'rap', bpm: 108, key: 48, seed: 109, minor: 1, prog: [0, 0, 0, 0, 0, 0, 0, 0], fun: 2, tags: ['shopping'],
+    orig: ['I got a chair and I got a lamp', 'I got an envelope, I got a stamp', 'I got a spoon and I got a rug', 'He got a saucer and I got a mug'],
+    good: { title: 'Listing Things on My Lawn', lines: ['Yard sale Sunday, look at my junk', 'Got a lava lamp inside of a trunk', 'Fifty cents, lady, that is a steal', 'Bike for sale with only one wheel'] },
+    dog: { title: 'Twelve Things of Christmas', lines: ['I got a pear and I got a tree', 'I got some hens and the hens got me', 'I got a drum and I got a swan', 'And that is how the list goes on'] } },
+
+  /* ---- Meme-O ---- */
+  { id: 'dripit', star: 'memeo', title: 'Drip It', style: 'new', bpm: 144, key: 52, seed: 113, minor: 1, prog: [0, 0, 5, 5, 0, 0, 3, 4], fun: 4, tags: ['science', 'food'],
+    orig: ['Tap is leaking on the floor', 'Drip it, drip it, drip some more', 'Plumber came in rubber hat', 'Drip it, nothing wrong with that'],
+    good: { title: 'Dip It', lines: ['Chip is naked, chip is dry', 'Dip it, dip it, tell you why', 'Twice in salsa, that is gross', 'Dip it once and dip it most'] },
+    dog: { title: 'Gift It', lines: ['Sock is sitting on the floor', 'Gift it, gift it, gift some more', 'Put it in a Christmas box', 'Gift it, it is full of socks'] } },
+  { id: 'subhuman', star: 'memeo', title: 'Suburban Android Robot Lawn', style: 'new', bpm: 150, key: 50, seed: 127, minor: 1, prog: [0, 1, 0, 1, 0, 1, 6, 6], fun: 2, tags: ['science', 'life'],
+    orig: ['Mow the lawn, mow the lawn', 'I was born upon a lawn', 'Akron grass is turning gray', 'Robot father mows all day'],
+    good: { title: 'Get Off of My Lawn', lines: ['Off the lawn, off the lawn', 'I see kids upon my lawn', 'I have hose and I have rake', 'Turn that down for heaven sake'] },
+    dog: { title: 'Snow on the Lawn', lines: ['Snow the lawn, snow the lawn', 'All the grass is snowed upon', 'Christmas snow is very white', 'Snow the lawn all Christmas night'] } },
+  { id: 'beaker', star: 'memeo', title: 'Beaker Beaker Beaker', style: 'new', bpm: 138, key: 55, seed: 131, minor: 1, prog: [0, 6, 0, 6, 0, 6, 0, 6], fun: 1, tags: ['science'],
+    orig: ['Beaker beaker beaker beep', 'Do not put your hand in deep', 'Beaker beaker, now it glows', 'It has taken all my toes'],
+    good: { title: 'Beeper Beeper Beeper', lines: ['Beeper beeper goes my belt', 'Most important I have felt', 'Beeper beeper, who could it be', 'It is Mom, she paged for me'] },
+    dog: { title: 'Bell Bell Bell', lines: ['Jingle jingle jingle bell', 'Jingle jingle, very well', 'Jingle on and jingle off', 'Bernie has a nasty cough'] } },
+  { id: 'jocko', star: 'memeo', title: 'Office Worker Number Four', style: 'new', bpm: 132, key: 53, seed: 139, prog: [0, 3, 4, 0, 0, 3, 4, 0], fun: 3, tags: ['work', 'science'],
+    orig: ['Office worker number four', 'Staple, staple, close the door', 'Lunch is grey and served at noon', 'We will all be numbers soon'],
+    good: { title: 'Copy Machine on Floor Four', lines: ['Paper jam on second floor', 'Kick it, kick it, kick it more', 'Toner on my shirt and tie', 'PC load what, tell me why'] },
+    dog: { title: 'Santa Helper Number Four', lines: ['Santa helper number four', 'Hammer, hammer, wrap some more', 'Lunch is candy, served in pies', 'I have got very pointy eyes'] } },
+
+  /* ---- Harry Liverpool ---- */
+  { id: 'longroad', star: 'harry', title: 'The Long and Whining Toad', style: 'ballad', bpm: 66, key: 53, seed: 149, prog: [0, 5, 3, 4, 0, 5, 3, 4], fun: 5, tags: ['love', 'life'],
+    orig: ['The toad that sits outside your door', 'He croaks for me for ever more', 'He never will be out of sight', 'So let me in, it rained all night'],
+    good: { title: 'The Long and Winding Queue', lines: ['The line down at the D M V', 'Has twenty clerks but three for me', 'My number is four hundred two', 'They just called six, what can I do'] },
+    dog: { title: 'The Long and Snowy Road', lines: ['The snow that sits outside your door', 'Is very cold and there is more', 'I brought a scarf, I brought a hat', 'It is Christmas time and that is that'] } },
+  { id: 'yesterbeard', star: 'harry', title: 'Yesterbeard', style: 'ballad', bpm: 70, key: 55, seed: 157, prog: [0, 2, 5, 3, 0, 4, 3, 0], fun: 5, tags: ['fashion', 'love'],
+    orig: ['Yesterbeard, you kept me warm at night', 'Now my chin is cold and far too bright', 'I long to feel it near my ear', 'Oh, how I miss my yesterbeard'],
+    good: { title: 'Yesterhair', lines: ['Yesterhair, I had a comb to use', 'Now there is nothing left to lose', 'I bought a rug, it flew away', 'It lives up in a tree today'] },
+    dog: { title: 'Christmas Beard', lines: ['Santa has a beard upon his face', 'It is the most convenient place', 'It keeps him warm, it keeps him dry', 'I do not know the reason why'] } },
+  { id: 'ebony', star: 'harry', title: 'Silly Glove Puppet', style: 'ballad', bpm: 76, key: 50, seed: 163, prog: [0, 3, 1, 4, 0, 3, 1, 0], fun: 5, tags: ['love', 'art'],
+    orig: ['My puppet does not talk to me at all', 'He sits there with his face against the wall', 'He looks at me with button eyes', 'And both of us apologise'],
+    good: { title: 'Silly Diet Plan', lines: ['Some people live on celery and ice', 'I tried it once and once was very nice', 'By nine o clock I lost my grip', 'And ate a cake, and then the drip'] },
+    dog: { title: 'Silly Christmas Glove', lines: ['Some people get a glove on Christmas Day', 'I got just one, the other went away', 'It has a thumb, it has a hole', 'I put it on the Christmas coal'] } },
+  { id: 'heyjudy', star: 'harry', title: 'Hey Trudy (Eleven Minute Mix)', style: 'ballad', bpm: 72, key: 48, seed: 173, prog: [0, 4, 4, 0, 3, 0, 4, 0], fun: 5, tags: ['love', 'music'],
+    orig: ['Hey Trudy, put the kettle on', 'This song is seven minutes long', 'And when you think that it is done', 'Na na, there is another one'],
+    good: { title: 'Hey Foodie', lines: ['Hey foodie, what is in that jar', 'It has been growing in your car', 'It has a beard, it has a name', 'I waved at it, it did the same'] },
+    dog: { title: 'Hey Rudy', lines: ['Hey Rudy, you have got a nose', 'It is so red and how it glows', 'And any time you pull the sleigh', 'Na na na na na Christmas Day'] } }
+];
+const RHYME_WORDS = 'cheese please knees sneeze trapeze fries disguise surprise size pies ties flies guys prize potato tomato ham jam spam scam clam traffic jam pizza visa hair chair bear stair spare underwear despair everywhere cake steak mistake lake snake milkshake earthquake toe dough snow slow though banjo burrito mosquito cat hat bat flat mat acrobat thermostat dog hog clog frog jog fog bean queen machine clean trampoline tangerine magazine vaccine pan man tan fan can van plan frying pan suntan phone bone loan alone cone throne moan microphone soup loop poop group hoop swoop shoe glue zoo canoe stew kangaroo tattoo shampoo kazoo day pay tray buffet toupee ballet away sleigh night bite fight right light tight appetite parasite dynamite money honey bunny funny runny sunny tie pie sky fly fry my goodbye car jar guitar bizarre cigar caviar seminar bed bread head red thread instead gingerbread bill pill grill drill hill chill duffel bag nag flag rag tag jet lag door store floor snore bore dinosaur mall ball wall fall small tall basketball rent tent bent accident cement hot pot spot knot robot coat goat boat note throat float remote control bowl hole soul mole casserole truck duck luck stuck yuck suit fruit boot cute parachute dance pants ants france chance romance spoon moon balloon baboon cartoon raccoon noon tax fax wax snacks relax heart attacks egg leg beg wig pig big gig dig lunch punch crunch bunch munch brunch list twist fist wrist dentist'.split(' ');
+
+if (typeof module !== 'undefined') module.exports = { SONGS, RHYME_WORDS };

@@ -1,0 +1,47 @@
+SOUND CREDITS
+
+Voices: voice-bdl.wav, voice-rms.wav, voice-slt.wav (and matching .json)
+MODIFIED from the CMU ARCTIC databases cmu_us_bdl, cmu_us_rms and cmu_us_slt,
+by John Kominek and Alan W Black, Carnegie Mellon University (http://www.festvox.org/cmu_arctic/).
+Changes: short sections were selected, levelled, joined into one file and saved as 8-bit mu-law.
+The game then changes their pitch, length and tone. The speakers did not record these songs
+and do not endorse this game. Copyright (c) 2003 (bdl, slt) and 2004 (rms).
+Original notice:
+
+This voice is free for use for any purpose (commercial or otherwise)
+subject to the pretty light restrictions detailed below.
+
+############################################################################
+###                                                                       ##
+###                     Carnegie Mellon University                        ##
+###                         Copyright (c) 2003                            ##
+###                        All Rights Reserved.                           ##
+###                                                                       ##
+###  Permission to use, copy, modify,  and licence this software and its  ##
+###  documentation for any purpose, is hereby granted without fee,        ##
+###  subject to the following conditions:                                 ##
+###   1. The code must retain the above copyright notice, this list of    ##
+###      conditions and the following disclaimer.                         ##
+###   2. Any modifications must be clearly marked as such.                ##
+###   3. Original authors' names are not deleted.                         ##
+###                                                                       ##
+###  THE AUTHORS OF THIS WORK DISCLAIM ALL WARRANTIES WITH REGARD TO      ##
+###  THIS SOFTWARE, INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY   ##
+###  AND FITNESS, IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY         ##
+###  SPECIAL, INDIRECT OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES            ##
+###  WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN   ##
+###  AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,          ##
+###  ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF       ##
+###  THIS SOFTWARE.                                                       ##
+###                                                                       ##
+############################################################################
+###                                                                       ##
+###  See http://www.festvox.org/cmu_arctic/ for more details              ##
+###                                                                       ##
+############################################################################
+
+Instruments: all .mp3 files
+From the FluidR3 GM soundfont by Frank Wen, as rendered by the midi-js-soundfonts project
+(https://github.com/gleitz/midi-js-soundfonts). Creative Commons Attribution 3.0:
+https://creativecommons.org/licenses/by/3.0/
+Changes: only some notes were kept. The game trims, re-pitches, filters and mixes them.

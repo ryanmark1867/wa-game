@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Weird Sal: Parody Star</title>
+<meta name="claude:search" content="A comedy career-simulation game set in 1983. You play Weird Sal, an aspiring parody song star: borrow seed money, pick a hit, negotiate permission, write or buy parody lyrics, record in a rhythm mini-game, shoot a video and survive release day. Songs are sung by a built-in synthesizer, and the cast comes in 80s cartoon, angular or 8-bit art. Music tycoon, visual novel.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Press+Start+2P&family=Rubik:ital,wght@0,400;0,500;0,700;0,900;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="game.css">
+</head>
+<body class="st-cartoon">
+<div id="app">
+  <header id="hud" hidden>
+    <div id="cash"><small>Bank</small><b>$0</b></div>
+    <div id="goal"><i></i><span>Road to $1M</span></div>
+    <div id="patience" title="Label patience"></div>
+    <nav>
+      <button id="b-crew" type="button">Rolodex</button>
+      <button id="b-juke" type="button">Jukebox</button>
+      <button id="b-set" type="button">Settings</button>
+      <claude-share></claude-share>
+    </nav>
+  </header>
+  <main id="stage">
+    <div id="bg"></div>
+    <div id="left" class="actor"></div>
+    <div id="right" class="actor"></div>
+    <div id="where"></div>
+    <div id="toasts" aria-live="polite"></div>
+  </main>
+  <section id="panel" aria-live="polite"></section>
+</div>
+<div id="modal" hidden></div>
+<script src="js/synth.js"></script>
+<script src="js/songs.js"></script>
+<script src="js/art.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/story.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/minigames.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

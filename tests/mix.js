@@ -1,0 +1,9 @@
+// Level of every part in every arrangement (dB against the full band), tone balance, and pairwise likeness. args: from to
+const S=require('../docs/js/synth.js'),{SONGS}=require('../docs/js/songs.js'),fs=require('fs');const [a,b]=process.argv.slice(2).map(Number);
+for(const f of fs.readdirSync('wav/pcm')){const m=/(.*)-(\d+)\.f32/.exec(f),d=fs.readFileSync('wav/pcm/'+f);S.addInst(m[1],+m[2],new Float32Array(d.buffer.slice(d.byteOffset,d.byteOffset+d.length)))}
+for(const v of ['bdl','rms','slt'])S.addVoice(v,fs.readFileSync(`docs/snd/voice-${v}.wav`),JSON.parse(fs.readFileSync(`docs/snd/voice-${v}.json`)));
+const wav=(r,f)=>{const n=r.L.length,b=Buffer.alloc(44+n*4);b.write('RIFF',0);b.writeUInt32LE(36+n*4,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(2,22);b.writeUInt32LE(r.sr,24);b.writeUInt32LE(r.sr*4,28);b.writeUInt16LE(4,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(n*4,40);for(let i=0;i<n;i++){b.writeInt16LE(r.L[i]*32767|0,44+i*4);b.writeInt16LE(r.R[i]*32767|0,46+i*4)}fs.writeFileSync(f,b)};
+fs.mkdirSync('wav/mix',{recursive:true});const db=x=>(20*Math.log10(x+1e-9)).toFixed(0);
+for(const s of SONGS.slice(a,b)){const v=s.star==='rapperz'?'rapA':s.star,t=Date.now(),r=S.render({song:s,lyrics:s.orig,voice:v});const ms=Date.now()-t;wav(r,`wav/mix/${s.id}.wav`);wav(S.render({song:s}),`wav/mix/${s.id}-inst.wav`);
+let nan=0,rm=0,sd=0,hot=0;for(let i=0;i<r.L.length;i++){const x=r.L[i],y=r.R[i];if(x!==x)nan++;rm+=x*x+y*y;sd+=(x-y)**2;if(Math.abs(x)>.9)hot++}
+const A=S.ARR[s.id],lv=S.levels(s);console.log(s.id.padEnd(11),r.dur.toFixed(1)+'s',ms+'ms nan',nan,'rms',db(Math.sqrt(rm/r.L.length/2)),'side',db(Math.sqrt(sd/rm)),'hot%',(hot/r.L.length*100).toFixed(2),'| drums',db(lv.drums),A.parts.map((p,i)=>p[0]+':'+p[1][0]+' '+db(lv.parts[i])).join(', '))}

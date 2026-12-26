@@ -276,7 +276,7 @@ const Synth = (() => {
   const INST = {};
   function addInst(name, midi, x) { let p = 0; for (const v of x) p = Math.max(p, Math.abs(v)); let s = 0; while (s < x.length && Math.abs(x[s]) < p * .02) s++; s = Math.max(0, s - 24); let e = 0, L = Math.min(x.length - s, SR * .6 | 0); for (let i = 0; i < L; i++) e += x[s + i] ** 2; (INST[name] = INST[name] || {})[midi] = { x: x.subarray(s), g: .13 / Math.sqrt(e / L + 1e-9) }; }
   const NICK = { dist: 'distortion_guitar', drive: 'overdriven_guitar', mute: 'electric_guitar_muted', bass: 'electric_bass_finger', slap: 'slap_bass_1', synb: 'synth_bass_1', ep: 'electric_piano_1', piano: 'acoustic_grand_piano', str: 'string_ensemble_1', syn: 'synth_strings_1', acc: 'accordion', tuba: 'tuba', sax: 'alto_sax', brass: 'brass_section', clar: 'clarinet', ac: 'acoustic_guitar_steel' };
-  function needs(q) { const a = arrOf(q.song), s = new Set(a.parts.map(p => p[0])); s.add(a.lead || 'syn'); if (q.singer === 'sal') s.add('acc'); const v = q.lyrics ? q.singer === 'sal' ? ['bdl'] : [...new Set([VOICES[q.voice || 'prima'].bank, ...(VOICES[q.voice || 'prima'].with || []).map(w => VOICES[w].bank)])] : []; return { inst: [...s].map(k => NICK[k]), voices: v }; }
+  function needs(q) { const a = arrOf(q.song), s = new Set(a.parts.map(p => p[0])); s.add(a.lead || 'syn'); if (q.singer === 'sal') s.add('acc'); const v = q.lyrics ? q.singer === 'sal' ? ['bdl'] : [...new Set([VOICES[q.voice || 'prima'].bank, ...(VOICES[q.voice || 'prima'].with || []).map(w => VOICES[w].bank)])] : []; return { inst: q.guide ? [] : [...s].map(k => NICK[k]), voices: v }; }
 
   function Kit(total, seed, kind) {
     const n = Math.ceil(total * SR), r = rng(seed), bus = () => new Float32Array(n), B = { L: bus(), R: bus(), sL: bus(), sR: bus(), dL: bus(), dR: bus(), dS: bus() };
@@ -444,18 +444,24 @@ const Synth = (() => {
     const A = arrOf(song), sh = shape(song), q = { song, lyrics: [], skill: 1 }, id = '_lv', go = a => { ARR[id] = a; const K = band({ ...song, arr: id }, sh, q); const f = (x, y) => { let e = 0; for (let i = 0; i < K.n; i++) e += x[i] ** 2 + y[i] ** 2; return Math.sqrt(e / K.n / 2); }; return [f(K.B.L, K.B.R), f(K.B.dL, K.B.dR)]; };
     const parts = A.parts.map(p => go({ ...A, dr: {}, parts: [p] })[0]), drums = go(A)[1]; delete ARR[id]; return { parts, drums };
   }
+  const silent = dur => { const n = Math.ceil(dur * SR), z = () => new Float32Array(n); return { n, B: { L: z(), R: z(), dL: z(), dR: z(), sL: z(), sR: z(), dS: z() } }; };
+  /* a recorded line [[time, length, midi], ...] refitted to n syllables: [[time, midi], ...] and where it ends */
+  function follow(notes, n) { const a = notes[0][0], z = notes[notes.length - 1], b = z[0] + Math.max(.25, z[1]), k = 16 / Math.max(1, b - a + .2); return { t: fit(notes.map(x => [(x[0] - a) * k, x[2]]), n).map(([p, m]) => [a + p / k, m]), end: b }; }
   function render(q) {
-    const song = q.song, sh = shape(song), { beat, slot, lead, line, sc, mel, dur } = sh, sal = q.singer === 'sal', skill = q.skill ?? 1, S = song.style, r = rng(song.seed * 7 + 3), K = band(song, sh, q), t0 = lead;
+    const song = q.song, sh = shape(song), { beat, slot, lead, line, sc, mel } = sh, dur = q.guide ? q.guide.dur : sh.dur, sal = q.singer === 'sal', skill = q.skill ?? 1, S = song.style, r = rng(song.seed * 7 + 3), G = q.guide, K = G ? silent(G.dur) : band(song, sh, q), t0 = lead; // guide: sing alone, on the notes of a recording
     /* vocals */
     const tl = [], tracks = []; const nm = sal ? 'sal' : q.voice || 'prima', V = VOICES[nm];
     if (q.lyrics) {
       const evs = [], evB = []; let tonic = song.key; while (tonic > V.top) tonic -= 12; while (tonic <= V.top - 12) tonic += 12;
+      let up = 0; if (G) { const a = G.lines.flat().map(x => x[2]).sort((x, y) => x - y), hi = a[a.length * .9 | 0]; while (hi + up > V.top + 6) up -= 12; while (hi + up <= V.top - 6) up += 12; }
       q.lyrics.slice(0, 4).forEach((ln, li) => {
         const list = []; words(ln).forEach((w, wi) => syllables(w).forEach((s, si) => list.push({ s, wi, si })));
         const hook = sh.notes ? fit(sh.notes[li], list.length) : null, F = sh.flow, pos = hook ? hook.map(x => x[0]) : F && list.length <= 16 && list.length > 2 ? F.fill.split(' ').slice(0, list.length).map(Number).sort((a, b) => a - b) : place(list.length, S === 'rap');
+        const F2 = G && list.length ? follow(G.lines[li], list.length) : null;
         list.forEach((x, i) => {
-          const p = pos[i], last = i === list.length - 1, push = !hook && !last && i && p % 4 === 2 && (S === 'pop' || S === 'metal') && r() < .3 && p - pos[i - 1] > 1 ? .5 : 0, t = t0 + li * line + (p - push) * slot, nx = last ? Math.min(16, p + (S === 'rap' ? 2 : S === 'ballad' ? 3.4 : 3.2)) : pos[i + 1], d = Math.min((nx - p + push) * slot, last ? 1.3 : 1) * (S === 'rap' ? .9 : nm === 'memeo' ? .72 : .97);
+          let p = pos[i], last = i === list.length - 1, push = !hook && !last && i && p % 4 === 2 && (S === 'pop' || S === 'metal') && r() < .3 && p - pos[i - 1] > 1 ? .5 : 0, t = t0 + li * line + (p - push) * slot, nx = last ? Math.min(16, p + (S === 'rap' ? 2 : S === 'ballad' ? 3.4 : 3.2)) : pos[i + 1], d = Math.min((nx - p + push) * slot, last ? 1.3 : 1) * (S === 'rap' ? .9 : nm === 'memeo' ? .72 : .97);
           let midi; if (S === 'rap') midi = V.talk + (p % 4 === 0 ? 2 : 0) + (F ? F.up[li] + (last ? F.end[li] : 0) : last ? (li % 2 ? -2.5 : 1) : 0) + (i % 3 === 1 ? .8 : 0); else { midi = tonic + deg(sc, hook ? hook[i][1] : mel[li][Math.min(15, Math.floor(p))]);  if (sal) midi += (r() - .5) * (1 - skill) * .7; }
+          if (F2) { const g = F2.t[i], nx = last ? F2.end : F2.t[i + 1][0]; t = g[0]; d = Math.max(.07, Math.min(nx - t, last ? .9 : 1.2)); if (S !== 'rap') { midi = g[1] + up + (r() - .5) * (1 - skill) * .7; } }
           const ev = { syl: x.s, t: t + (r() - .5) * .014, d, midi, arc: .88 + .16 * Math.sin(Math.PI * (i + .5) / list.length), loud: (p % 4 === 0 ? 1.06 : .94) * (x.s.v === 'AH' && !last ? .85 : 1) }; tl.push({ t, d, line: li, word: x.wi, first: x.si === 0, midi, v: x.s.v }); ev.out = tl[tl.length - 1];
           (S === 'rap' && !sal && li % 2 ? evB : evs).push(ev); if (S === 'rap' && !sal && i >= list.length - 2) (li % 2 ? evs : evB).push({ ...ev });
         });

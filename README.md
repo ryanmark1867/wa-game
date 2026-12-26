@@ -25,7 +25,7 @@ Then open http://localhost:8123.
 | `docs/js/songs.js` | The hits, and Bernie's lyrics |
 | `docs/js/game.js`, `story.js`, `minigames.js` | Rules and phases, dialogue, mini-games |
 | `docs/js/art.js` | All characters and places, in three art styles |
-| `docs/snd/` | Singing voices and instrument notes. `say/` holds one recording per line of dialogue. |
+| `docs/snd/` | Singing voices and instrument notes. `say/` holds one recording per line of dialogue, `song/` the recorded songs, timed by `songs.json`. |
 | `tools/` | Scripts that made `docs/snd/` from the source recordings (expected in `dl/`, not included) |
 | `tests/` | Career-playing bot, and checks for pitch, tunes, smoothness, balance and lyric clarity |
 
@@ -43,8 +43,12 @@ That needs `kokoro-onnx`, `lameenc` and the two Kokoro v1.0 model files in `dl/k
 
 The tunes are in `TUNES` in `docs/js/synth.js`. Run `node tests/tunes.js` after changing one.
 
+## Re-recording songs
+
+The songs are made with ACE-Step 1.5 through [acestep.cpp](https://github.com/ServeurpersoCom/acestep.cpp). Each song's sound is described in `tools/briefs.js`. `tools/session.py orig`, then `tools/session.py over`, records takes until a speech recogniser can follow the words, and `tools/finish_songs.py` puts the chosen takes in the game. Lyrics the player types are sung live by the browser.
+
 The optional Claude features (judging and writing lyrics) only work in the claude.ai version. Here the built-in scoring and lyrics are used.
 
 ## Sound credits
 
-Singing is built from the CMU ARCTIC speech databases (© Carnegie Mellon University), modified. Instruments are from the FluidR3 GM soundfont by Frank Wen, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), modified. Character speech was generated with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0). Full notices are in [docs/snd/CREDITS.txt](docs/snd/CREDITS.txt).
+Recorded songs were generated with [ACE-Step 1.5](https://github.com/ace-step/ACE-Step-1.5) (MIT). Live singing is built from the CMU ARCTIC speech databases (© Carnegie Mellon University), modified. Instruments are from the FluidR3 GM soundfont by Frank Wen, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), modified. Character speech was generated with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0). Full notices are in [docs/snd/CREDITS.txt](docs/snd/CREDITS.txt).

@@ -50,3 +50,7 @@ Character speech: say/*.mp3
 Computer-generated with Kokoro-82M v1.0 by hexgrad (https://huggingface.co/hexgrad/Kokoro-82M), Apache License 2.0
 (https://www.apache.org/licenses/LICENSE-2.0), run with kokoro-onnx by thewh1teagle. No real performer recorded these lines.
 Changes: trimmed, re-pitched and levelled for each character.
+
+Recorded songs: song/*.mp3
+Computer-generated with ACE-Step 1.5 by ACE Studio and StepFun (https://github.com/ace-step/ACE-Step-1.5), MIT License,
+run with acestep.cpp by ServeurpersoCom. The words are this game's own. The singers are not real people.

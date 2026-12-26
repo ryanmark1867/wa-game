@@ -9,24 +9,39 @@ const Snd = (() => {
     musicBus = ctx.createGain(); clipBus = ctx.createGain(); sfxBus = ctx.createGain(); [musicBus, clipBus, sfxBus].forEach(b => b.connect(master)); musicBus.gain.value = set.music * .22; sfxBus.gain.value = .5;
     document.addEventListener('visibilitychange', () => { if (document.hidden) { ctx.suspend(); hush(); } else ctx.resume(); });
   }
-  try { worker = new Worker('js/synth.js?v=3'); worker.onmessage = e => { const w = waits.get(e.data.id); waits.delete(e.data.id); if (w) e.data.err ? w[1](new Error(e.data.err)) : w[0](e.data.r); }; worker.onerror = () => { worker = null; got.clear(); for (const [, w] of waits) w[2](); waits.clear(); }; } catch (e) { worker = null; }
+  try { worker = new Worker('js/synth.js?v=4'); worker.onmessage = e => { const w = waits.get(e.data.id); waits.delete(e.data.id); if (w) e.data.err ? w[1](new Error(e.data.err)) : w[0](e.data.r); }; worker.onerror = () => { worker = null; got.clear(); for (const [, w] of waits) w[2](); waits.clear(); }; } catch (e) { worker = null; }
   const local = (kind, req) => new Promise((ok, no) => setTimeout(() => { try { ok(kind === 'speak' ? Synth.speak(req.text, req) : Synth.render(req)); } catch (e) { no(e); } }, 20));
   /* recordings: singers (snd/voice-*.wav) and instrument notes (snd/<instrument>.mp3 holds the notes end to end; index.json gives [midi, offset, length]), fetched the first time a song needs them */
   const got = new Map(); let notes = null;
   const give = (kind, req, move) => { if (worker) worker.postMessage({ kind, req }, move); else if (kind === 'voice') Synth.addVoice(req.name, req.bytes, req.meta); else req.notes.forEach(([m, x]) => Synth.addInst(req.name, m, x)); };
-  const grab = async (u, how) => { const r = await fetch('snd/' + u + '?v=3'); if (!r.ok) throw new Error(u + ' ' + r.status); return r[how](); };
+  const grab = async (u, how) => { const r = await fetch('snd/' + u + '?v=4'); if (!r.ok) throw new Error(u + ' ' + r.status); return r[how](); };
   const once = (k, f) => { if (!got.has(k)) { const p = f(); got.set(k, p); p.catch(e => { console.warn('sound file', k, e); setTimeout(() => got.delete(k), 5000); }); } return got.get(k).catch(() => { }); };
   const needVoice = n => once('v' + n, async () => { const [bytes, meta] = await Promise.all([grab(`voice-${n}.wav`, 'arrayBuffer'), grab(`voice-${n}.json`, 'json')]); give('voice', { name: n, bytes, meta }, [bytes]); });
   const needInst = n => once('i' + n, async () => { notes = notes || grab('index.json', 'json').catch(e => { notes = null; throw e; }); const [ix, all] = await Promise.all([notes, grab(n + '.mp3', 'arrayBuffer')]), list = ix[n], dec = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, Synth.SR); const out = await Promise.all(list.map(async ([m, at, len]) => { const b = await dec.decodeAudioData(all.slice(at, at + len)), x = new Float32Array(b.getChannelData(0)); if (b.numberOfChannels > 1) { const y = b.getChannelData(1); for (let i = 0; i < x.length; i++) x[i] = (x[i] + y[i]) / 2; } return [m, x]; })); give('inst', { name: n, notes: out }, out.map(o => o[1].buffer)); });
   const ready = (kind, req) => { const n = kind === 'speak' ? { inst: [], voices: [Synth.speakBank(req)] } : Synth.needs(req); return Promise.all([...n.inst.map(needInst), ...n.voices.map(needVoice)]); };
   const make = (kind, req) => ready(kind, req).then(() => send(kind, req));
   const send = (kind, req) => worker ? new Promise((ok, no) => { const id = ++seq; waits.set(id, [ok, no, () => local(kind, req).then(ok, no)]); worker.postMessage({ id, kind, req }); }) : local(kind, req);
-  function render(req) { const k = JSON.stringify([req.song.id, req.song.bpm, req.song.key, req.lyrics, req.voice, req.singer, req.skill]); if (!cache.has(k)) { const p = make('render', req); cache.set(k, p); p.catch(() => cache.delete(k)); if (cache.size > 14) cache.delete(cache.keys().next().value); } return cache.get(k); }
+  /* Recorded songs (snd/song): every hit, both of Bernie's parodies, and the band alone. songs.json holds the time and pitch of each syllable.
+     Other lyrics are sung live over the recorded band, on the tune of the original. If a recording can't be fetched, the synth plays everything. */
+  let book = null; const songBook = () => book || (book = grab('songs.json', 'json').catch(() => { book = null; return {}; }));
+  const disc = name => grab('song/' + name + '.mp3', 'arrayBuffer').then(b => ctx.decodeAudioData(b)), same = (a, b) => b && a.join('|') === b.join('|');
+  const facts = (m, q, buf, lines) => { const x = q.song.bpm / (SONGS.find(s => s.id === q.song.id) || q.song).bpm; return { buf, rate: x, wob: Math.max(0, .5 - (q.skill ?? 1)), dur: m.dur / x, beat: m.beat / x, lead: m.lead / x, line: m.dur / 4 / x, syl: lines.map(s => ({ ...s, t: s.t / x, d: s.d / x })) }; };
+  const read = m => m.syl.map(([t, d, line, word, first, midi]) => ({ t, d, line, word, first: !!first, midi }));
+  async function recorded(q) {
+    boot(); if (!ctx || !q.lyrics) return null; const id = q.song.id, bk = await songBook(), S0 = SONGS.find(s => s.id === id); if (!S0 || !bk[id + '-orig']) return null;
+    const sal = q.singer === 'sal', kind = !sal ? 'orig' : same(q.lyrics, S0.good.lines) ? 'good' : same(q.lyrics, S0.dog.lines) ? 'dog' : ''; if (kind && bk[`${id}-${kind}`]) return facts(bk[`${id}-${kind}`], q, await disc(`${id}-${kind}`), read(bk[`${id}-${kind}`]));
+    const m = bk[id + '-orig'], bm = bk[id + '-band']; if (!bm) return null; const lines = [0, 1, 2, 3].map(l => m.syl.filter(s => s[2] === l).map(s => [s[0], s[1], s[5]])); if (lines.some(l => !l.length)) return null;
+    const [v, band] = await Promise.all([make('render', { ...q, song: S0, guide: { dur: m.dur, lines } }), disc(id + '-band')]), rate = 44100, oc = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, Math.ceil(m.dur * rate), rate);
+    const vb = oc.createBuffer(2, v.L.length, v.sr); vb.copyToChannel(v.L, 0); vb.copyToChannel(v.R, 1); const a = oc.createBufferSource(), b = oc.createBufferSource(), room = oc.createBiquadFilter(), g = oc.createGain(), gv = oc.createGain(); a.buffer = vb; b.buffer = band; room.type = 'peaking'; room.frequency.value = 1800; room.Q.value = .6; room.gain.value = -5; g.gain.value = .62; gv.gain.value = .8;
+    b.connect(room); room.connect(g); g.connect(oc.destination); a.connect(gv); gv.connect(oc.destination); a.start(); b.start(); const mix = await new Promise((ok, no) => { oc.oncomplete = e => ok(e.renderedBuffer); const p = oc.startRendering(); if (p && p.then) p.then(ok, no); });
+    return facts({ ...m, lead: v.syl.length ? v.syl[0].t : m.lead }, q, mix, v.syl);
+  }
+  function render(req) { const k = JSON.stringify([req.song.id, req.song.bpm, req.song.key, req.lyrics, req.voice, req.singer, req.skill]); if (!cache.has(k)) { const p = recorded(req).catch(e => { console.warn('recording', e); return null; }).then(r => r || make('render', req)); cache.set(k, p); p.catch(() => cache.delete(k)); if (cache.size > 10) cache.delete(cache.keys().next().value); } return cache.get(k); }
   function buf(r) { if (r.buf) return r.buf; const b = ctx.createBuffer(2, r.L.length, r.sr); b.copyToChannel(r.L, 0); b.copyToChannel(r.R, 1); return r.buf = b; }
   /* foreground clip: returns {now(), done, stop()} */
   function play(r, delay = .05) {
     stopClip(); boot(); if (!ctx) { const s0 = performance.now(); return { now: () => (performance.now() - s0) / 1000 - delay, done: new Promise(o => setTimeout(o, (r.dur + delay) * 1000)), stop() { } }; }
-    const s = ctx.createBufferSource(); s.buffer = buf(r); s.connect(clipBus); const at = ctx.currentTime + delay; s.start(at); duck(true);
+    const s = ctx.createBufferSource(); s.buffer = buf(r); if (r.rate) s.playbackRate.value = r.rate; if (r.wob > 0 && s.detune) { const o = ctx.createOscillator(), w = ctx.createGain(); o.frequency.value = .8; w.gain.value = r.wob * 110; o.connect(w); w.connect(s.detune); o.start(); s.addEventListener('ended', () => o.stop()); } s.connect(clipBus); const at = ctx.currentTime + delay; s.start(at); duck(true);
     let end; const done = new Promise(o => end = o); const h = { now: () => ctx.currentTime - at - (ctx.outputLatency || 0), done, stop() { try { s.stop(); } catch (e) { } if (clip === h) { clip = null; duck(false); } end(); } }; s.onended = () => h.stop(); clip = h; return h;
   }
   const stopClip = () => clip && clip.stop();
@@ -35,6 +50,8 @@ const Snd = (() => {
   const THEMES = { polka: T('polka', 'polka', 126, 55, 5, [0, 4, 4, 0, 0, 3, 4, 0]), home: T('home', 'polka', 92, 53, 8, [0, 3, 4, 0, 0, 3, 4, 0]), pop: T('pop', 'pop', 108, 50, 15, [0, 5, 3, 4, 0, 5, 3, 4], 0, 'crossline'), rap: T('rap', 'rap', 92, 50, 6, [0, 0, 3, 0, 0, 0, 5, 4], 1, 'kingofchalk'), rock: T('rock', 'metal', 108, 52, 21, [0, 5, 6, 0, 0, 5, 6, 6], 1, 'livinhare'), wave: T('wave', 'new', 128, 50, 33, [0, 0, 3, 4, 0, 0, 5, 4], 1, 'jocko'), slow: T('slow', 'ballad', 72, 48, 44, [0, 5, 3, 4, 0, 5, 3, 4]) };
   async function loop(key) {
     if (key === loopKey) return; loopKey = key; if (loopSrc) { const o = loopSrc; loopSrc = null; try { o.g.gain.setTargetAtTime(0, ctx.currentTime, .15); o.s.stop(ctx.currentTime + .8); } catch (e) { } } if (!key || !ctx || !THEMES[key]) return;
+    const bk = await songBook(), m = bk['loop-' + key], rec = m && await disc('loop-' + key).catch(() => null); if (loopKey !== key) return;
+    if (rec) { const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = rec; s.loop = true; s.loopStart = m.a; s.loopEnd = m.b; s.connect(g); g.connect(musicBus); s.start(0, m.a); loopSrc = { s, g }; return; }
     const r = await render({ song: THEMES[key], skill: .97 }).catch(() => null); if (!r || loopKey !== key) return;
     const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = buf(r); s.loop = true; s.loopStart = r.lead; s.loopEnd = r.lead + 4 * r.line; s.connect(g); g.connect(musicBus); s.start(0, r.lead); loopSrc = { s, g };
   }

@@ -14,6 +14,9 @@ for(const s of SONGS.filter(s=>which==='all'||which.split(',').includes(s.id))){
   // Sal's version, or the band alone, performed on top of the arrangement of a chosen take:  node tools/record_songs.js over <id> <take> good|dog|band [strength] [seed]
   if(what==='over'){const [,,,,,k,st='1',sd='1']=process.argv,src=JSON.parse(fs.readFileSync(f+'0.json')),o=`${D}/${s.id}-${k}-${process.env.TAG||sd}`;if(fs.existsSync(o+'0.wav'))continue;
     fs.writeFileSync(o+'.json',JSON.stringify({...src,caption:`Authentic 1980s studio recording. ${sound}. ${k==='band'?'Instrumental backing track, no vocals.':SAL+'.'} Polished 1980s production, punchy drums, wide stereo.`,lyrics:k==='band'?'[Instrumental]':`[Chorus]\n${say(s[k].lines)}`,audio_cover_strength:+st,seed:+sd*100+s.seed}));console.log(o,run('ace-synth',['--request',o+'.json']));continue}
+  // Sal's version sung afresh in the same style, key and tempo, for lyrics that won't fit the original's delivery:  fresh <id> <take> good|dog
+  if(what==='fresh'){const k=process.argv[5],o=`${D}/${s.id}-${k}-f${seed}`;if(fs.existsSync(o+'00.wav'))continue;
+    fs.writeFileSync(o+'.json',JSON.stringify({...q,caption:q.caption.replace(V[s.star],SAL),lyrics:`[Chorus]\n${say(s[k].lines)}`}));console.log(o,run('ace-lm',['--request',o+'.json']),run('ace-synth',['--request',o+'0.json']));continue}
   if(what==='codes'){fs.writeFileSync(f+'.json',JSON.stringify(q));console.log(s.id,'codes',run('ace-lm',['--request',f+'.json']))}
   if(what==='both'){if(fs.existsSync(f+'00.wav'))continue;fs.writeFileSync(f+'.json',JSON.stringify(q));console.log(s.id,run('ace-lm',['--request',f+'.json']),run('ace-synth',['--request',f+'0.json']))}
   if(what==='audio')console.log(s.id,'audio',run('ace-synth',['--request',f+'0.json']));

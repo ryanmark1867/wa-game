@@ -63,6 +63,7 @@ for i in (sys.argv[1].split(',') if len(sys.argv)>1 else SY):
     for k in ('orig','good','dog','band'):
         p=pk.get(f'{i}-{k}')
         if not p:continue
+        if k in('good','dog') and p['score']<.4:J.pop(f'{i}-{k}',None);continue # too mumbled: the browser sings it over the band instead
         x,sr=load(p['file']);m=x.mean(1)
         if k!='band':y=syl(i,k,p['file'][:-4]+'.words.json',m,sr);end=tail(m,sr,y[-1][0]+y[-1][1])
         else:y=[];end=J.get(i+'-orig',{}).get('dur',19)

@@ -34,3 +34,12 @@ if sys.argv[1]=='over':
                 best=max(best,(1 if k=='band' else grade(f),f))
                 if best[0]>=.8 or t>=3 and best[0]>=.65: break
             keep(f'{i}-{k}',best[1],best[0])
+if sys.argv[1]=='fresh': # parodies nobody could follow: sung from scratch instead of over the original
+    for t in range(1,4):
+        for i in ids:
+            for k in ('good','dog'):
+                p=pk[f'{i}-{k}']
+                if p['score']>=(.4 if t==1 else .7) or t>1 and '-f' not in p['file']+('-f' if os.path.exists(f'{D}/{i}-{k}-f100.wav') else ''): continue
+                f=f'{D}/{i}-{k}-f{t}00.wav'
+                if not os.path.exists(f): rec('fresh',i,t,k)
+                if os.path.exists(f) and grade(f)>p['score']: keep(f'{i}-{k}',f,grade(f))

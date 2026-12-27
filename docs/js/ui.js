@@ -12,10 +12,11 @@ let cur = null;
 function paint() { const c = cur; if (!c) return; Art.place(c.place, style, c.tint).then(u => { if (cur === c) $('#bg').style.backgroundImage = u; }); for (const k of ['left', 'right']) $('#' + k).innerHTML = c[k] ? Art.actor(c[k], style) : ''; on = { left: c.left, right: c.right }; $('#where').textContent = c.name || where[c.place] || ''; }
 function scene(place, o = {}) { cur = { place, left: 'left' in o ? o.left : 'sal', right: o.right || '', tint: o.tint, name: o.name }; mode(''); paint(); Snd.loop(o.music === undefined ? themeOf[place] || 'pop' : o.music); }
 Snd.onTalk(v => { for (const k of ['left', 'right']) $('#' + k).classList.toggle('talk', v && on[k] === talker); document.querySelectorAll('[data-who]').forEach(e => e.classList.toggle('talk', v && e.dataset.who === talker)); });
-function say(who, text) {
+function say(who, text, v) { // v fills in {title} and friends
+  text = vary(who, text, v);
   return new Promise(done => {
     if (cur && who !== on.left && who !== on.right && who !== 'sal' && (LOOK[who] || CAST[who])) { cur.right = who; paint(); }
-    talker = who; panel.innerHTML = `<button class="line ${who === 'sal' ? 'sal' : ''}" id="next" type="button"><b>${esc(nameOf(who))}</b><span></span></button>`; const b = $('#next'); b.querySelector('span').textContent = text; b.focus({ preventScroll: true });
+    talker = who; panel.innerHTML = `<button class="line ${who === 'sal' ? 'sal' : ''}" id="next" type="button"><b>${esc(nameOf(who))}</b><span></span></button>`; const b = $('#next'); b.querySelector('span').textContent = text.replaceAll(HIDE, ''); b.focus({ preventScroll: true });
     b.onclick = () => { b.onclick = null; Snd.hush(); Snd.fx('click'); done(); }; Snd.speak(who, text);
   });
 }
@@ -38,6 +39,6 @@ async function tv(html, cls = '') { mode('full'); const vb = await Art.place(htm
 async function news(head, sub, lines) { // lines: [who, text]
   Snd.loop(''); Snd.fx('news'); await tv({ bg: 'label', body: `<div class="who l" data-who="chet">${Art.one('chet', style)}</div><div class="who r" data-who="barb">${Art.one('barb', style)}</div>`, post: `<div class="lower"></div><div class="tick"><span></span></div>` }, 'news');
   panel.querySelector('.lower').textContent = head; panel.querySelector('.tick span').textContent = shuffle(TICKER).slice(0, 9).join('  ★  ');
-  const ctl = $('#tvctl'); for (const [w, t] of lines) await new Promise(ok => { ctl.innerHTML = `<button class="line" id="next" type="button"><b>${esc(nameOf(w))}</b><span></span></button>`; ctl.querySelector('span').textContent = t; talker = w; const b = $('#next'); b.focus({ preventScroll: true }); b.onclick = () => { Snd.hush(); Snd.fx('click'); ok(); }; Snd.speak(w, t); });
+  const ctl = $('#tvctl'); for (const [w, t] of lines.map(([w, t]) => [w, vary(w, t)])) await new Promise(ok => { ctl.innerHTML = `<button class="line" id="next" type="button"><b>${esc(nameOf(w))}</b><span></span></button>`; ctl.querySelector('span').textContent = t; talker = w; const b = $('#next'); b.focus({ preventScroll: true }); b.onclick = () => { Snd.hush(); Snd.fx('click'); ok(); }; Snd.speak(w, t); });
   mode('');
 }

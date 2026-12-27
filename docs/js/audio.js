@@ -9,12 +9,12 @@ const Snd = (() => {
     musicBus = ctx.createGain(); clipBus = ctx.createGain(); sfxBus = ctx.createGain(); [musicBus, clipBus, sfxBus].forEach(b => b.connect(master)); musicBus.gain.value = set.music * .22; sfxBus.gain.value = .5;
     document.addEventListener('visibilitychange', () => { if (document.hidden) { ctx.suspend(); hush(); } else ctx.resume(); });
   }
-  try { worker = new Worker('js/synth.js?v=6'); worker.onmessage = e => { const w = waits.get(e.data.id); waits.delete(e.data.id); if (w) e.data.err ? w[1](new Error(e.data.err)) : w[0](e.data.r); }; worker.onerror = () => { worker = null; got.clear(); for (const [, w] of waits) w[2](); waits.clear(); }; } catch (e) { worker = null; }
+  try { worker = new Worker('js/synth.js?v=7'); worker.onmessage = e => { const w = waits.get(e.data.id); waits.delete(e.data.id); if (w) e.data.err ? w[1](new Error(e.data.err)) : w[0](e.data.r); }; worker.onerror = () => { worker = null; got.clear(); for (const [, w] of waits) w[2](); waits.clear(); }; } catch (e) { worker = null; }
   const local = (kind, req) => new Promise((ok, no) => setTimeout(() => { try { ok(kind === 'speak' ? Synth.speak(req.text, req) : Synth.render(req)); } catch (e) { no(e); } }, 20));
   /* recordings: singers (snd/voice-*.wav) and instrument notes (snd/<instrument>.mp3 holds the notes end to end; index.json gives [midi, offset, length]), fetched the first time a song needs them */
   const got = new Map(); let notes = null;
   const give = (kind, req, move) => { if (worker) worker.postMessage({ kind, req }, move); else if (kind === 'voice') Synth.addVoice(req.name, req.bytes, req.meta); else req.notes.forEach(([m, x]) => Synth.addInst(req.name, m, x)); };
-  const grab = async (u, how) => { const r = await fetch('snd/' + u + '?v=6'); if (!r.ok) throw new Error(u + ' ' + r.status); return r[how](); };
+  const grab = async (u, how) => { const r = await fetch('snd/' + u + '?v=7'); if (!r.ok) throw new Error(u + ' ' + r.status); return r[how](); };
   const once = (k, f) => { if (!got.has(k)) { const p = f(); got.set(k, p); p.catch(e => { console.warn('sound file', k, e); setTimeout(() => got.delete(k), 5000); }); } return got.get(k).catch(() => { }); };
   const needVoice = n => once('v' + n, async () => { const [bytes, meta] = await Promise.all([grab(`voice-${n}.wav`, 'arrayBuffer'), grab(`voice-${n}.json`, 'json')]); give('voice', { name: n, bytes, meta }, [bytes]); });
   const needInst = n => once('i' + n, async () => { notes = notes || grab('index.json', 'json').catch(e => { notes = null; throw e; }); const [ix, all] = await Promise.all([notes, grab(n + '.mp3', 'arrayBuffer')]), list = ix[n], dec = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, Synth.SR); const out = await Promise.all(list.map(async ([m, at, len]) => { const b = await dec.decodeAudioData(all.slice(at, at + len)), x = new Float32Array(b.getChannelData(0)); if (b.numberOfChannels > 1) { const y = b.getChannelData(1); for (let i = 0; i < x.length; i++) x[i] = (x[i] + y[i]) / 2; } return [m, x]; })); give('inst', { name: n, notes: out }, out.map(o => o[1].buffer)); });
@@ -81,7 +81,7 @@ const Snd = (() => {
   }
   function device(id, text) {
     if (set.voice === 'off') { onTalk(true); const k = token; setTimeout(() => k === token && onTalk(false), Math.min(3500, text.length * 38)); return; }
-    const k = token, clean = text.replace(/[*_~]/g, '').replace(/\$(\d+)K/gi, '$1 thousand dollars'), c = V[id] || V.sal;
+    const k = token, clean = text.replace(/[*_~\u2060]/g, '').replace(/\$(\d+)K/gi, '$1 thousand dollars'), c = V[id] || V.sal;
     if (set.voice === 'claude' && tts) { onTalk(true); tts.speak(clean, { voice: c[2] ? (id === 'prima' ? 'airy' : 'glassy') : c[0] < .8 ? 'buttery' : 'rounded', rate: Math.max(.7, Math.min(1.5, c[1])), language: 'en' }).catch(() => { }).finally(() => k === token && onTalk(false)); return; }
     const v = fails < 2 && list.length ? pick(id) : null; if (!v) return robot(c, clean, k);
     const u = new SpeechSynthesisUtterance(clean); u.voice = v; u.lang = v.lang; u.pitch = Math.max(.8, Math.min(1.2, c[0])); u.rate = Math.min(1.15, c[1]); u.volume = 1; let on = false; u.onstart = () => { on = true; fails = 0; if (k === token) onTalk(true); }; u.onend = u.onerror = () => { if (k === token) onTalk(false); }; try { syn.speak(u); } catch (e) { fails = 9; robot(c, clean, k); return; }

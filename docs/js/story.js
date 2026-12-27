@@ -82,7 +82,7 @@ const FUNNY = /chees|pizza|pickle|ham|spam|sausage|burrito|taco|donut|potato|gra
 
 /* Recorded dialogue (snd/say). Most lines are spoken as written. Where a line holds a title, a price or a score,
    the recording leaves that part out. sayKey names the file; tools/record_lines.py makes the recordings from the same rules. */
-const spoken = text => text
+const spoken = text => (/\u2060/.test(text) ? text.replace(/\u2060[^\u2060]*\u2060/g, ' ').replace(/\s+/g, ' ').trim() : text)
   .replace(/^"[^"]*"\? /, '').replace(/(owe Producerberg) \$[\d.,]+K?\./, '$1.').replace(/By \$[\d.,]+K?! /, '').replace(/\$[\d.,]+K?\. /, '').replace(/^\d+ percent[!?] /, '')
   .replace(/a parody of "[^"]*" today/, 'a parody of that exact song today').replace(/I have reviewed "[^"]*"\./, 'I have reviewed your little composition.').replace(/"[^"]*" hits the stores/, 'Your record hits the stores')
   .replace(/^HA! HAHAHA! "[^"]*"! (I hate how much I love it!).*$/, 'HA! HAHAHA! $1').replace(/^(It's OKAY, Sal! It's no lasagna, but it's OKAY!).*$/, '$1').replace(/^(What IS this, Sal\?).*$/, '$1 I need to lie down!').trim();

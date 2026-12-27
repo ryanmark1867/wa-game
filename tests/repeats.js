@@ -1,0 +1,8 @@
+// No line may come back before 12 others have been heard in the same spot.  node tests/repeats.js
+const fs=require('fs'),vm=require('vm'),J=f=>fs.readFileSync('docs/js/'+f+'.js','utf8');
+const X=vm.runInNewContext("const mem={},localStorage={getItem:k=>mem[k]??null,setItem:(k,v)=>mem[k]=v},rnd=n=>Math.floor(Math.random()*n),shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};"+['story','script-stars','script-crew','script-extra','script'].map(J).join('\n')+';({GROUPS,STARS,VJ_ASK,VJ_OPEN,VJ_FIGHT,Q_PITCH,PUNS,vary,next,groupOf,spoken,HIDE})',{});
+let bad=0,small=[];const V={title:'T',m:'$9',p:50,n:2,star:'X',note:'N'};
+for(const g of X.GROUPS){const n=g.more.length+(g.retired?0:1),run=[];for(let i=0;i<n*3;i++)run.push(X.vary(g.who,g.on[0],V));for(let i=0;i<run.length;i++){if(run.slice(Math.max(0,i-n+1),i).includes(run[i])){bad++;console.log('REPEAT',g.id,run[i])}if(/[{}\[\]]|undefined/.test(run[i])){bad++;console.log('UNFILLED',run[i])}}if(n<12)small.push(g.id.slice(0,30)+' '+n);if(new Set(g.more).size!==g.more.length){bad++;console.log('DUPLICATE',g.id)}}
+const seen=new Map();for(const g of X.GROUPS)for(const t of g.more){const k=g.who+t;if(seen.has(k)){bad++;console.log('SAME LINE TWICE',t)}seen.set(k,1);if(X.groupOf(g.who,t)){bad++;console.log('MATCHES A GROUP',t)}if(/"/.test(t)&&X.spoken(t)!==t&&!/\[\[/.test(t)){bad++;console.log('CUT BY spoken()',t,'->',X.spoken(t))}}
+for(const [n,l] of Object.entries({VJ_ASK:X.VJ_ASK,VJ_OPEN:X.VJ_OPEN,VJ_FIGHT:X.VJ_FIGHT,Q_PITCH:X.Q_PITCH,PUNS:X.PUNS}))console.log(n,l.length);
+console.log(X.GROUPS.length,'groups,',X.GROUPS.reduce((s,g)=>s+g.more.length,0),'new lines, problems:',bad);console.log('fewer than 12:',small.join(' | '));

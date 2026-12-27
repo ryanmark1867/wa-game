@@ -1,6 +1,6 @@
 // Every line of dialogue in the game -> JSON [{who, text, key}]. Reads the source, so new say(...) lines are picked up.
 const fs=require('fs'),vm=require('vm'),J=f=>fs.readFileSync('docs/js/'+f,'utf8');
-const X=vm.runInNewContext(J('story.js')+';({STARS,TACTICS,REACT,SCANDALS,spoken,sayKey})',{}),G=J('game.js'),stars=Object.keys(X.STARS),out=new Map(),odd=[];
+const X=vm.runInNewContext('const shuffle=a=>a;'+['story','script-stars','script-crew','script-extra','script'].map(f=>J(f+'.js')).join('\n')+';({STARS,TACTICS,REACT,SCANDALS,SCANDALS_MORE,GROUPS,VJ_ASK,VJ_OPEN,VJ_FIGHT,Q_PITCH,ARGS_MORE,fill,groupOf,spoken,sayKey})',{}),G=J('game.js'),stars=Object.keys(X.STARS),out=new Map(),odd=[];
 const IDS=new Set('sal mama prima hare rapperz memeo harry desmond band ike bro kid pop fresh quentin bernie demento prof chet barb extra'.split(' '));
 const add=(w,t)=>{t=X.spoken(t);if(t.length>1)out.set(X.sayKey(w,t),{who:w,text:t,key:X.sayKey(w,t)})};
 const un=s=>vm.runInNewContext(s);
@@ -21,7 +21,11 @@ const arr=(name)=>{const i=G.indexOf(name);let d=0,k=G.indexOf(/ARGS/.test(name)
 const flat=x=>typeof x==='string'?[x]:Array.isArray(x)?x.flatMap(flat):x&&typeof x==='object'?Object.values(x).flatMap(flat):[];
 flat(arr('const MAMAS')).forEach(t=>add('mama',t));flat(arr('ARGS =')).forEach(t=>add('sal',t));
 const LN=un('('+G.match(/const LN = (\{.*?\});/)[1]+')');for(const k in LN)add(k==='news'?'chet':k,LN[k]);
-for(const m of G.matchAll(/\[("(?:Pop here|Fresh and I|We got a letter)(?:[^"\\]|\\.)*")/g))add('pop',un(m[1]));for(const m of G.matchAll(/\[("(?:[^"\\]|\\.)*"), 'the (?:horse|cranes|foot|sharks)'/g))add('quentin',un(m[1]));
-for(const m of G.matchAll(/\[("(?:Pop says a hot|Fresh thinks|Pop says you)(?:[^"\\]|\\.)*")/g))add('fresh',un(m[1])+" WE'RE FIGHTING! ON TELEVISION!");
+const base=[...out.values()]; // lines the game asks for; vary() may swap in one of these:
+for(const g of X.GROUPS)for(const t of g.more)add(g.who,X.fill(t));
+for(const g of X.GROUPS)for(const o of g.on)if(!base.some(l=>l.who===g.who&&l.text.includes(o)))console.log('NO ORIGINAL',g.who,o);
+for(const l of base){const n=X.GROUPS.filter(g=>g.who===l.who&&g.on.some(o=>l.text.includes(o))).length;if(n>1)console.log('TWO GROUPS',l.who,l.text);if(!n&&process.argv[2])console.log('single:',l.who,'|',l.text)}
+for(const q of X.VJ_ASK)add('pop',q[0]);for(const [a,b] of X.VJ_OPEN){add('pop',a);add('fresh',b)}for(const q of X.VJ_FIGHT)add('fresh',q[0]+" WE'RE FIGHTING! ON TELEVISION!");for(const q of X.Q_PITCH)add('quentin',q[0]);
+flat(X.ARGS_MORE).forEach(t=>add('sal',t));for(const [h,sub] of Object.values(X.SCANDALS_MORE).flat()){add('barb',sub);add('chet',`Breaking news. ${h.charAt(0)+h.slice(1).toLowerCase()}.`)}
 const L=[...out.values()].filter(l=>!/\$\{/.test(l.text)||(odd.push(l.text),false));fs.mkdirSync('wav',{recursive:true});fs.writeFileSync('wav/lines.json',JSON.stringify(L,null,1));
 const n={};L.forEach(l=>n[l.who]=(n[l.who]||0)+1);console.log(L.length,'lines',L.reduce((s,l)=>s+l.text.length,0),'chars',JSON.stringify(n));if(odd.length)console.log('unresolved',odd);

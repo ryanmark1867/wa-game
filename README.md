@@ -43,6 +43,14 @@ That needs `kokoro-onnx`, `lameenc` and the two Kokoro v1.0 model files in `dl/k
 
 The tunes are in `TUNES` in `docs/js/synth.js`. Run `node tests/tunes.js` after changing one.
 
+## Changing what people say
+
+`docs/js/script-stars.js`, `script-crew.js` and `script-extra.js` hold the alternatives for each recurring line, one per row. The game plays every row in a group before repeating any, and remembers its place between careers. Run `node tests/repeats.js` after editing, then record the new lines as below.
+
+## Player feedback
+
+The Feedback button sends to a small Cloudflare Worker, `tools/feedback-worker.js`, which opens an issue here labelled `player-feedback`. Players need no account, and the worker stores nothing. It needs a secret called `GITHUB_TOKEN`: a fine-grained token for this repository only, with "Issues: read and write". Put the worker's address in `FEEDBACK_URL` in `docs/js/feedback.js`; while that is empty, the button is hidden. `node tests/feedback.mjs` checks the worker.
+
 ## Re-recording songs
 
 The songs are made with ACE-Step 1.5 through [acestep.cpp](https://github.com/ServeurpersoCom/acestep.cpp). Each song's sound is described in `tools/briefs.js`. `tools/session.py orig`, then `tools/session.py over`, records takes until a speech recogniser can follow the words, and `tools/finish_songs.py` puts the chosen takes in the game. Lyrics the player types are sung live by the browser.

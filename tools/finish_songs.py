@@ -68,6 +68,10 @@ for i in (sys.argv[1].split(',') if len(sys.argv)>1 else SY):
         if k!='band':y=syl(i,k,p['file'][:-4]+'.words.json',m,sr);end=tail(m,sr,y[-1][0]+y[-1][1])
         else:y=[];end=J.get(i+'-orig',{}).get('dur',19)
         b,ph=tempo(m[:int(end*sr)],sr,SY[i]['bpm']);x=x[:int(end*sr)].copy();
+        if k=='band': # a band that stops before the singing does plays its last bars again
+            e=np.array([np.sqrt((m[j:j+sr//4]**2).mean()) for j in range(0,len(m)-sr//4,sr//4)]);fade=(np.where(e>np.median(e[:40])*.45)[0][-1]+1)/4;need=J[i+'-orig']['syl'][-1];need=need[0]+min(need[1],.5)
+            if fade<need-.3:
+                bar=240/b;n=int(np.ceil((need-fade)/bar));z=int((fade-.25)*sr);c=z-int(n*bar*sr);F=int(.03*sr);w=np.linspace(0,1,F)[:,None];full=load(p['file'])[0];x=np.vstack([full[:z],full[z:z+F]*(1-w)+full[c:c+F]*w,full[c+F:]])[:int(end*sr)];print('   band stopped at',fade,'needed',round(need,1),'- repeated',n,'bars')
         if y and end<10: # too short for a clip: the last two lines come round again, spliced a whole number of beats later (a whole bar if there is one)
             s0=max(0,next(v[0] for v in y if v[2]==2)-.03);B=60/b;c=int(s0*sr);F=int(.03*sr);q=[]
             for n in range(int(np.ceil((y[-1][0]+.35-s0)/B-.1)),int((end-s0)/B)+1):

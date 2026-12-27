@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><title>Weird Sal</title>
+<rect width="64" height="64" rx="13" fill="#8e3df2"/>
+<g fill="#2a0b52"><circle cx="32" cy="15" r="11"/><circle cx="19" cy="18" r="10"/><circle cx="45" cy="18" r="10"/><circle cx="12" cy="30" r="9"/><circle cx="52" cy="30" r="9"/><circle cx="12" cy="44" r="9"/><circle cx="52" cy="44" r="9"/></g>
+<path d="M14 28C14 14 50 14 50 28V40C50 52 42 59 32 59S14 52 14 40Z" fill="#ffd21f"/>
+<g fill="#fff" stroke="#2a0b52" stroke-width="4"><circle cx="22.500" cy="31" r="7.500"/><circle cx="41.500" cy="31" r="7.500"/></g><path d="M30 30h4" stroke="#2a0b52" stroke-width="4"/>
+<circle cx="23.500" cy="31.500" r="2.800" fill="#2a0b52"/><circle cx="40.500" cy="31.500" r="2.800" fill="#2a0b52"/>
+<path d="M32 43C28 39 21 41 16 48C22 51 29 51 32 48C35 51 42 51 48 48C43 41 36 39 32 43Z" fill="#2a0b52"/></svg>

@@ -1,0 +1,8 @@
+// The relay, with GitHub faked.  node tests/feedback.mjs
+import fs from 'fs';const W=(await import('data:text/javascript,'+encodeURIComponent(fs.readFileSync('tools/feedback-worker.js','utf8')))).default;
+let sent=[],recent=[],up=true;globalThis.fetch=async(u,o={})=>{if(o.method==='POST'){sent.push(JSON.parse(o.body));return new Response('{}',{status:up?201:401})}return new Response(JSON.stringify(recent),{status:200})};
+const go=(b,h={},m='POST')=>W.fetch(new Request('https://x.dev/',{method:m,headers:{Origin:'https://ryanmark1867.github.io',...h},body:m==='POST'?(typeof b==='string'?b:JSON.stringify(b)):undefined}),{GITHUB_TOKEN:'t'});
+const is=async(n,r,s,c)=>{r=await r;console.log(r.status===s&&sent.length===c?'ok  ':'FAIL',n,r.status,sent.length)};const ok={type:'bug',categories:['Characters','nonsense'],details:'@ryan see ```x``` <img src=x>\nline 2',context:{phase:'video',style:'pixel',screen:'375x812'}};
+await is('valid',go(ok),201,1);console.log(sent[0].title,'\n'+sent[0].body,sent[0].labels);
+await is('boxes only',go({type:'other',categories:['LOVE IT!!']}),201,2);await is('empty',go({type:'bug'}),400,2);await is('bad type',go({type:'constructor',details:'x'}),400,2);await is('not json',go('{{'),400,2);await is('null',go('null'),400,2);await is('other site',go(ok,{Origin:'https://evil.example'}),403,2);await is('robot',go({...ok,website:'x'}),200,2);await is('preflight',go(null,{},'OPTIONS'),204,2);await is('GET',go(null,{},'GET'),405,2);await is('too big',go({...ok,details:'x'.repeat(30000)}),413,2);
+recent=Array(20).fill({created_at:new Date().toISOString()});await is('flood',go(ok),429,2);recent=Array(20).fill({created_at:'2020-01-01T00:00:00Z'});await is('old ones',go(ok),201,3);up=false;await is('GitHub refuses',go(ok),502,4);

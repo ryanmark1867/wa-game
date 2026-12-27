@@ -1,5 +1,7 @@
 # Weird Sal: Parody Star
 
+<img src="docs/weird-sal.svg" width="280" alt="Weird Sal, with long curly hair, big glasses, a moustache and a red flowered shirt">
+
 It's 1983. You have an accordion, a moustache and a dream: turn other people's hits into your hits, and make a million dollars.
 
 **Play it: https://ryanmark1867.github.io/wa-game/** (best with sound on)

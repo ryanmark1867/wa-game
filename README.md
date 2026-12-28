@@ -6,6 +6,10 @@ It's 1983. You have an accordion, a moustache and a dream: turn other people's h
 
 **Play it: https://ryanmark1867.github.io/wa-game/** (best with sound on)
 
+**Watch the highlight reel** (45 seconds, with sound):
+
+[<img src="docs/weird-sal-highlights.jpg" width="640" alt="Play the Weird Sal highlight reel">](https://ryanmark1867.github.io/wa-game/weird-sal-highlights.mp4)
+
 Pick a hit, get the star's permission, write the parody (or pay Bernie Tinpan to), record it, shoot the video and survive release day. The game sings whatever lyrics you type.
 
 ## Run it locally

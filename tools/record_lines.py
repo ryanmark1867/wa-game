@@ -1,4 +1,4 @@
-# Record every line of dialogue with Kokoro.  Run tools/lines.js first.  args: read [part of] | finish
+# Record every line of dialogue with Kokoro.  Run tools/lines.js first.  args: read [part of] | finish [keys]
 #   read  : text -> wav/say/<key>.wav (slow, skips what exists)      finish : trim, character, level -> docs/snd/say/<key>.mp3 + index
 import sys,os,re,json,wave,time; sys.path.insert(0,'dl/py')
 import numpy as np
@@ -14,7 +14,11 @@ def cast(l):
     if l['who']=='rapperz' and ('Rapper Two' in l['text'] or sum(map(ord,l['text']))%2 and 'Rapper One' not in l['text']): c=SECOND['rapperz']
     return c
 KEEP={'MTV','TV','NASA','DMV','VCR','II','I','A'}
+ONES='one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(); TENS='twenty thirty forty fifty sixty seventy eighty ninety'.split()
+def year(m): # 1964 -> nineteen sixty-four (left as digits, it is read "nineteen hundred and sixty-four")
+    n=int(m[1]); return 'nineteen '+('hundred' if n==0 else 'oh '+ONES[n-1] if n<10 else ONES[n-1] if n<20 else TENS[n//10-2]+('-'+ONES[n%10-1] if n%10 else ''))
 def clean(t):
+    t=re.sub(r'(?<![$\d,])\b19(\d\d)\b(?!,\d)',year,t)
     t=re.sub(r'\*[^*]*\*','',t); t=re.sub(r'\bK R\b','Kay Are',t); t=re.sub(r'\$(\d+)K',r'\1 thousand dollars',t)
     t=re.sub(r"\b[A-Z][A-Z']+\b",lambda m:m[0] if m[0] in KEEP else m[0].lower(),t); t=re.sub(r'\bmtv\b','MTV',t); t=re.sub(r"(^|[.!?]\s+)([a-z])",lambda m:m[1]+m[2].upper(),t.strip())
     t=t.replace('Producerberg','Producer-berg').replace('Meme-O','Meem Oh').replace('Meme-o','Meem Oh').replace('Rapperz','Rappers').replace('rapperz','rappers').replace('?.','?'); return re.sub(r'\s+',' ',t).strip() or '...'
@@ -34,6 +38,7 @@ else:
     for f in os.listdir(out):
         if f[:-4] not in keys: os.remove(f'{out}/{f}')
     for l in L:
+        if sys.argv[2:] and l['key'] not in sys.argv[2:]: continue # finish <key> <key>... does only those
         x,sr=rd(f"wav/say/{l['key']}.wav"); c=cast(l); r=2**(c[3]/12); 
         if r!=1: x=np.interp(np.arange(0,len(x)-1,r),np.arange(len(x)),x)
         e=np.convolve(np.abs(x),np.ones(240)/240,'same'); on=np.where(e>.012)[0]
